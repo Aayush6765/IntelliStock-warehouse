@@ -1,6 +1,6 @@
-# StockPilot — Warehouse Management System
+# IntelliStock — Warehouse Management System
 
-StockPilot is a warehouse-focused inventory management application built with Next.js, React, TypeScript, Tailwind CSS, and PostgreSQL.
+IntelliStock is a warehouse-focused inventory management application built with Next.js, React, TypeScript, Tailwind CSS, and PostgreSQL.
 
 ## Current scope
 

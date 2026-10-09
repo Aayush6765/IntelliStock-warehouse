@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { WarehouseShell } from "@/components/WarehouseShell";
 
 export const metadata: Metadata = {
-  title: "StockPilot | Warehouse Management",
+  title: "Intellistock | Warehouse Management",
   description: "Warehouse inventory, bin locations and stock movement management.",
 };
 

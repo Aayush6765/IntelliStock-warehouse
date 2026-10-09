@@ -16,7 +16,7 @@ export function WarehouseShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return <div className="app-shell">
     <aside className="sidebar">
-      <Link href="/" className="brand"><span className="brand-mark"><Warehouse size={21}/></span><span>StockPilot<small>WAREHOUSE OS</small></span></Link>
+      <Link href="/" className="brand"><span className="brand-mark"><Warehouse size={21}/></span><span>Intellistock<small>WAREHOUSE OS</small></span></Link>
       <div className="workspace-label">WORKSPACE</div>
       <div className="warehouse-switch"><span className="warehouse-dot"/><span>Main warehouse<small>All locations</small></span><ChevronDown size={15}/></div>
       <div className="nav-label">OPERATIONS</div>
