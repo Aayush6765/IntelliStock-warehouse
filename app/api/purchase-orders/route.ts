@@ -27,6 +27,8 @@ export async function GET() {
               json_build_object(
                 'id', poi.id,
                 'productId', poi.product_id,
+                'sku', p.sku,
+                'productName', p.name,
                 'quantityOrdered', poi.quantity_ordered,
                 'quantityReceived', poi.quantity_received,
                 'unitCost', poi.unit_cost
@@ -34,6 +36,7 @@ export async function GET() {
               ORDER BY poi.id
             )
             FROM purchase_order_items poi
+            JOIN products p ON p.id = poi.product_id
             WHERE poi.purchase_order_id = po.id
           ),
           '[]'::json
@@ -97,7 +100,7 @@ export async function POST(request: Request) {
         const parsedItems = items.map((item: Record<string, unknown>) => ({
             productId:
                 typeof item.productId === "string" ? item.productId.trim() : "",
-            quantityOrdered: Number(item.quantityOrdered),
+            quantityOrdered: Number(item.quantity),
             unitCost: Number(item.unitCost ?? 0),
         }));
 
@@ -235,5 +238,46 @@ export async function POST(request: Request) {
         );
     } finally {
         client.release();
+    }
+}
+
+export async function PATCH(request: Request) {
+    try {
+        const body = await request.json();
+        const id = Number(body.id);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return NextResponse.json(
+                { error: "A valid purchase order ID is required." },
+                { status: 400 }
+            );
+        }
+
+        const result = await getPool().query(
+            `UPDATE purchase_orders
+             SET status = 'ORDERED',
+                 updated_at = NOW()
+             WHERE id = $1
+               AND status = 'DRAFT'
+             RETURNING id, po_number AS "poNumber", status`,
+            [id]
+        );
+
+        if (result.rowCount === 0) {
+            return NextResponse.json(
+                { error: "Purchase order not found or is no longer a draft." },
+                { status: 409 }
+            );
+        }
+
+        return NextResponse.json({
+            ok: true,
+            purchaseOrder: result.rows[0]
+        });
+    } catch (error) {
+        return NextResponse.json(
+            { error: dbErrorMessage(error) },
+            { status: 503 }
+        );
     }
 }

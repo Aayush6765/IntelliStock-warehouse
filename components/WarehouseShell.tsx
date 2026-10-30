@@ -15,6 +15,7 @@ import {
   ChevronDown,
   X,
   Truck,
+  ClipboardList
 } from "lucide-react";
 
 const navigation = [
@@ -24,6 +25,9 @@ const navigation = [
   { href: "/stock", label: "Stock operations", icon: ArrowLeftRight },
   { href: "/transactions", label: "Transaction history", icon: History },
   { href: "/suppliers", label: "Suppliers", icon: Truck },
+  { href: "/goods-receipts", label: "Goods Receiving", icon: ClipboardList },
+  { href: "/dispatches", label: "Dispatch Management", icon: Truck },
+  { href: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList },
 
 ];
 
@@ -131,13 +135,13 @@ export function WarehouseShell({
                     setSearchOpen(false);
                     setSelectedIndex(0);
                   }
-                  
+
                   if (event.key === "ArrowDown" && results.length > 0) {
                     event.preventDefault();
                     setSearchOpen(true);
                     setSelectedIndex((index) => (index + 1) % results.length);
                   }
-                  
+
                   if (event.key === "ArrowUp" && results.length > 0) {
                     event.preventDefault();
                     setSearchOpen(true);
@@ -145,15 +149,15 @@ export function WarehouseShell({
                       (index) => (index - 1 + results.length) % results.length
                     );
                   }
-                  
+
                   if (event.key === "Enter" && results.length > 0) {
                     event.preventDefault();
                     openResult(results[selectedIndex].href);
                   }
                 }}
 
-                  
-              
+
+
               />
               {search ? (
                 <button

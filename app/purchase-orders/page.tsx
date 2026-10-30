@@ -237,6 +237,36 @@ export default function PurchaseOrdersPage() {
         }
     }
 
+
+    async function markAsOrdered(order: PurchaseOrder) {
+        setError("");
+        setSuccess("");
+        setSaving(true);
+
+        try {
+            const response = await fetch("/api/purchase-orders", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: order.id }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not mark purchase order as ordered.");
+            }
+
+            await loadData();
+            setSuccess(`Purchase order ${order.poNumber} marked as ORDERED.`);
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : "Could not update purchase order."
+            );
+        } finally {
+            setSaving(false);
+        }
+    }
+
     const filteredOrders = orders.filter((order) =>
         [
             order.poNumber,
@@ -508,6 +538,7 @@ export default function PurchaseOrdersPage() {
                                 <th className="px-4 py-3 font-medium">Items</th>
                                 <th className="px-4 py-3 font-medium">Status</th>
                                 <th className="px-4 py-3 font-medium">Total</th>
+                                <th className="px-4 py-3 font-medium">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
@@ -540,6 +571,24 @@ export default function PurchaseOrdersPage() {
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 font-medium">{money(total)}</td>
+                                        <td className="px-4 py-3">
+                                            {order.status === "DRAFT" && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => markAsOrdered(order)}
+                                                    disabled={saving}
+                                                    className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                                                >
+                                                    Mark as Ordered
+                                                </button>
+                                            )}
+
+                                            {order.status === "ORDERED" && (
+                                                <span className="text-xs font-medium text-green-700">
+                                                    Ready for receiving
+                                                </span>
+                                            )}
+                                        </td>
                                     </tr>
                                 );
                             })}
