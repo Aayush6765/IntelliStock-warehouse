@@ -15,7 +15,8 @@ import {
   ChevronDown,
   X,
   Truck,
-  ClipboardList
+  ClipboardList,
+  ClipboardCheck
 } from "lucide-react";
 
 const navigation = [
@@ -28,6 +29,7 @@ const navigation = [
   { href: "/goods-receipts", label: "Goods Receiving", icon: ClipboardList },
   { href: "/dispatches", label: "Dispatch Management", icon: Truck },
   { href: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList },
+  { href: "/stock-counts", label: "Stock Counting & Reconciliation", icon: ClipboardCheck },
 
 ];
 
