@@ -16,11 +16,13 @@ import {
   X,
   Truck,
   ClipboardList,
-  ClipboardCheck
+  ClipboardCheck,
+  BrainCircuit,
 } from "lucide-react";
 
 const navigation = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
+  
   { href: "/products", label: "Products", icon: Package },
   { href: "/inventory", label: "Inventory & bins", icon: Boxes },
   { href: "/stock", label: "Stock operations", icon: ArrowLeftRight },
