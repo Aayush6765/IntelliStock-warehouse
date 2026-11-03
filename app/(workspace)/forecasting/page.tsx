@@ -185,7 +185,7 @@ export default function ForecastingPage() {
     };
 
     return (
-        <>
+        <div className="forecasting-page">
             <div className="page-heading">
                 <div>
                     <div className="eyebrow">ARTIFICIAL INTELLIGENCE</div>
@@ -362,28 +362,19 @@ export default function ForecastingPage() {
                     </div>
                 ) : inventoryRisk ? (
                     <>
-                        <div
-                            style={{
-                                display: "flex",
-                                flexWrap: "wrap",
-                                gap: 20,
-                                padding: "12px 0 20px",
-                            }}
-                        >
-                            <div>
-                                <div className="metric-note">Product</div>
+                        <div className="forecast-identity">
+                            <div className="forecast-identity-item">
+                                <span>Product</span>
                                 <strong>{inventoryRisk.product.name}</strong>
-                                <div className="metric-note">
-                                    SKU: {inventoryRisk.product.sku}
-                                </div>
+                                <small>SKU: {inventoryRisk.product.sku}</small>
                             </div>
 
-                            <div>
-                                <div className="metric-note">Warehouse</div>
+                            <div className="forecast-identity-item">
+                                <span>Warehouse</span>
                                 <strong>{inventoryRisk.warehouse.name}</strong>
+                                <small>Active facility</small>
                             </div>
                         </div>
-
                         <div className="metric-grid">
                             <Metric
                                 title="Actual stock on hand"
@@ -499,6 +490,23 @@ export default function ForecastingPage() {
                                         `${number(Number(value))} units`,
                                         "Predicted demand",
                                     ]}
+                                    contentStyle={{
+                                        backgroundColor: "#111c30",
+                                        border: "1px solid #334766",
+                                        borderRadius: "12px",
+                                        color: "#f1f5ff",
+                                        padding: "12px 16px",
+                                        boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
+                                    }}
+                                    labelStyle={{
+                                        color: "#93b4e8",
+                                        fontWeight: 700,
+                                        marginBottom: 6,
+                                    }}
+                                    itemStyle={{
+                                        color: "#ffffff",
+                                        fontSize: 13,
+                                    }}
                                 />
                                 <Line
                                     type="monotone"
@@ -573,10 +581,10 @@ export default function ForecastingPage() {
 
                 {metrics ? (
                     <>
-                        <p>
+                        <div className="forecast-model-name">
+                            <span>Currently trained model</span>
                             <strong>{metrics.model}</strong>
-                        </p>
-
+                        </div>
                         <div className="table-wrap">
                             <table>
                                 <thead>
@@ -637,7 +645,7 @@ export default function ForecastingPage() {
                 <span>IntelliStock AI Demand Forecasting</span>
                 <span>Source: Kaggle Store Item Demand Forecasting Challenge</span>
             </div>
-        </>
+        </div>
     );
 }
 

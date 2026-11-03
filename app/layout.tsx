@@ -1,12 +1,21 @@
-import "@/styles/globals.css";
+
 import type { Metadata } from "next";
-import { WarehouseShell } from "@/components/WarehouseShell";
+import "../styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Intellistock | Warehouse Management",
-  description: "Warehouse inventory, bin locations and stock movement management.",
+  title: "IntelliStock | Warehouse Management",
+  description:
+    "Intelligent warehouse inventory, bin locations and stock management.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><WarehouseShell>{children}</WarehouseShell></body></html>;
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
 }

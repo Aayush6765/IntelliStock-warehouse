@@ -1417,3 +1417,767 @@ button {
   background: #fff1e6;
   color: #c2410c;
 }
+
+/* ==========================================
+   INTELLISTOCK PREMIUM DARK DESIGN SYSTEM
+   ========================================== */
+
+:root {
+  --background: #080d1b;
+  --foreground: #e8eefc;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.15);
+  --surface: #111a2d;
+  --brand: #648cff;
+  --brand-dark: #4269e8;
+}
+
+/* Main workspace */
+html,
+body {
+  background: #080d1b;
+  color: #e8eefc;
+}
+
+.app-shell {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(75, 92, 190, .13), transparent 35%),
+    #080d1b;
+}
+
+/* Sidebar */
+.sidebar {
+  background: #0c1425;
+  border-right: 1px solid rgba(148, 163, 184, .13);
+  color: #e2e8f0;
+}
+
+.brand {
+  color: #f8fafc;
+}
+
+.brand-mark {
+  background: linear-gradient(135deg, #2563eb, #7549df);
+  color: white;
+}
+
+.brand small,
+.workspace-label,
+.nav-label {
+  color: #71819e;
+}
+
+.warehouse-switch {
+  background: #131f35;
+  border-color: #263650;
+  color: #e2e8f0;
+}
+
+.warehouse-switch small {
+  color: #94a3b8;
+}
+
+.nav-link {
+  color: #a6b4ca;
+  transition: all .2s ease;
+}
+
+.nav-link:hover {
+  background: #17243d;
+  color: #ffffff;
+}
+
+.nav-link.active {
+  background: linear-gradient(100deg, rgba(59, 130, 246, .24), rgba(124, 58, 237, .15));
+  color: #8db4ff;
+  box-shadow: inset 3px 0 #648cff;
+}
+
+.help-card {
+  background: #131f35;
+  border-color: #263650;
+  color: #e2e8f0;
+}
+
+.help-card p,
+.sidebar-foot {
+  color: #8797b1;
+}
+
+.help-icon {
+  background: #243b69;
+  color: #91b8ff;
+}
+
+.help-card a {
+  color: #91b8ff;
+}
+
+.sidebar-foot {
+  border-color: #263650;
+}
+
+/* Main content and topbar */
+.main-area {
+  background: transparent;
+}
+
+.topbar {
+  background: rgba(12, 20, 37, .88);
+  border-color: rgba(148, 163, 184, .13);
+  backdrop-filter: blur(16px);
+}
+
+.breadcrumbs {
+  color: #8393ad;
+}
+
+.breadcrumbs strong {
+  color: #e2e8f0;
+}
+
+.crumb-sep {
+  color: #53647e;
+}
+
+.search-shortcut,
+.workspace-search {
+  background: #131f35;
+  border-color: #293a56;
+  color: #94a3b8;
+}
+
+.search-shortcut kbd,
+.workspace-search kbd {
+  background: #202e47;
+  border-color: #354765;
+  color: #cbd5e1;
+}
+
+.workspace-search input {
+  color: #f1f5f9;
+}
+
+.workspace-search-results {
+  background: #131f35;
+  border-color: #334766;
+}
+
+.workspace-search-results button {
+  background: #131f35;
+  color: #dbeafe;
+}
+
+.workspace-search-results button:hover,
+.workspace-search-results button.selected {
+  background: #20345a;
+  color: #9ec5ff;
+}
+
+.workspace-search-results p {
+  color: #cbd5e1;
+}
+
+.topbar-divider {
+  background: #293a56;
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, #2563eb, #7549df);
+  color: white;
+}
+
+.user-meta strong {
+  color: #f1f5f9;
+}
+
+.user-meta small {
+  color: #94a3b8;
+}
+
+/* Page headings */
+.page-heading h1 {
+  color: #f1f5f9;
+}
+
+.page-subtitle {
+  color: #9aabc3;
+}
+
+.eyebrow {
+  color: #7ea5ff;
+}
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(110deg, #3269e9, #714de1);
+  color: white;
+  box-shadow: 0 5px 20px rgba(59, 100, 230, .2);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(110deg, #477df7, #805df0);
+}
+
+.btn-secondary {
+  background: #17243a;
+  border-color: #33445f;
+  color: #dbeafe;
+}
+
+.btn-secondary:hover {
+  background: #223451;
+}
+
+/* Metric cards and panels */
+.metric-card,
+.panel {
+  background: linear-gradient(145deg, #141f34, #101a2d);
+  border: 1px solid rgba(148, 163, 184, .16);
+  border-radius: 15px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+}
+
+.metric-card {
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(100, 140, 255, .4);
+}
+
+.metric-top {
+  color: #a7b6cc;
+}
+
+.metric-value {
+  color: #f8fafc;
+}
+
+.metric-note {
+  color: #8293ad;
+}
+
+.metric-icon.blue,
+.quick-icon.blue {
+  background: rgba(59, 130, 246, .17);
+  color: #80adff;
+}
+
+.metric-icon.violet,
+.quick-icon.violet {
+  background: rgba(139, 92, 246, .17);
+  color: #b49aff;
+}
+
+.metric-icon.amber,
+.quick-icon.amber {
+  background: rgba(245, 158, 11, .15);
+  color: #f7c46d;
+}
+
+.metric-icon.green,
+.quick-icon.green {
+  background: rgba(16, 185, 129, .15);
+  color: #63dfb1;
+}
+
+/* Panel headings */
+.panel-heading h2,
+.list-toolbar h2,
+.guidance-panel h2 {
+  color: #f1f5f9;
+}
+
+.panel-heading p,
+.list-toolbar p {
+  color: #8ea0ba;
+}
+
+.text-link {
+  color: #8db4ff;
+}
+
+/* Tables */
+.table-wrap th {
+  background: #17243a;
+  color: #9aabc3;
+  border-color: #293a56;
+}
+
+.table-wrap td {
+  color: #bac8dc;
+  border-color: rgba(148, 163, 184, .11);
+}
+
+.table-wrap td strong,
+.product-cell strong {
+  color: #f1f5f9;
+}
+
+.table-wrap tbody tr:hover {
+  background: rgba(59, 130, 246, .07);
+}
+
+.table-product-icon {
+  background: #20314e;
+  color: #9fc0ff;
+}
+
+.type-pill.receipt,
+.type-pill.transfer_in {
+  background: rgba(16, 185, 129, .15);
+  color: #6ee7b7;
+}
+
+.type-pill.issue,
+.type-pill.transfer_out {
+  background: rgba(239, 68, 68, .15);
+  color: #fca5a5;
+}
+
+.type-pill.adjustment {
+  background: rgba(139, 92, 246, .17);
+  color: #c4b5fd;
+}
+
+/* Quick actions */
+.quick-action {
+  border-color: rgba(148, 163, 184, .13);
+}
+
+.quick-copy strong {
+  color: #e2e8f0;
+}
+
+.quick-copy small {
+  color: #91a1b9;
+}
+
+.quick-arrow {
+  color: #7185a5;
+}
+
+.quick-action:hover .quick-arrow {
+  color: #8db4ff;
+}
+
+.data-note {
+  background: #1a2940;
+  color: #e2e8f0;
+}
+
+.data-note small {
+  color: #9aabc3;
+}
+
+.bottom-note {
+  color: #8293ad;
+}
+
+/* Forms and inputs */
+.form-grid label {
+  color: #cbd5e1;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea,
+.table-search {
+  background: #101c30;
+  border-color: #34445e;
+  color: #f1f5f9;
+}
+
+.form-grid input::placeholder,
+.form-grid textarea::placeholder,
+.table-search input::placeholder {
+  color: #71829c;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus {
+  border-color: #648cff;
+  box-shadow: 0 0 0 3px rgba(100, 140, 255, .13);
+}
+
+.form-grid label small {
+  color: #8ea0ba;
+}
+
+.table-search input {
+  color: #f1f5f9;
+}
+
+.guidance-panel {
+  color: #e2e8f0;
+}
+
+.guidance-panel ul {
+  color: #a6b6cc;
+}
+
+.guidance-icon {
+  background: rgba(59, 130, 246, .17);
+  color: #8db4ff;
+}
+
+/* Empty states */
+.empty-state h3 {
+  color: #f1f5f9;
+}
+
+.empty-state p {
+  color: #91a1b9;
+}
+
+.empty-illustration {
+  background: #1b2c49;
+  color: #8db4ff;
+}
+
+/* Notices */
+.notice-warning {
+  color: #f7d58d;
+  background: rgba(245, 158, 11, .1);
+  border-color: rgba(245, 158, 11, .25);
+}
+
+.notice-success {
+  color: #86efc1;
+  background: rgba(16, 185, 129, .1);
+  border-color: rgba(16, 185, 129, .25);
+}
+
+.notice-info {
+  color: #b6ccf4;
+  background: rgba(59, 130, 246, .1);
+  border-color: rgba(59, 130, 246, .22);
+}
+
+/* Modals */
+.modal-backdrop {
+  background: rgba(2, 6, 23, .78);
+  backdrop-filter: blur(5px);
+}
+
+.modal-card {
+  background: #121e32;
+  color: #e2e8f0;
+  border: 1px solid #33445f;
+}
+
+.modal-heading {
+  border-color: #293a56;
+}
+
+.modal-heading h2 {
+  color: #f8fafc;
+}
+
+.modal-heading p {
+  color: #94a3b8;
+}
+
+.icon-button {
+  color: #a6b6cc;
+}
+
+.icon-button:hover {
+  background: #263650;
+}
+
+.count-chip,
+.bin-code,
+.reference-code,
+.read-only-tag {
+  background: #20314e;
+  border-color: #344966;
+  color: #cbd5e1;
+}
+
+.form-error {
+  color: #fca5a5;
+}
+
+/* Smooth transitions */
+a,
+button,
+.metric-card,
+.panel {
+  transition-duration: .2s;
+}
+
+/* Responsive fixes */
+@media (max-width: 760px) {
+  .sidebar {
+    background: #0c1425;
+  }
+
+  .topbar {
+    background: #0c1425;
+  }
+
+  .page-content {
+    padding: 22px 13px;
+  }
+}
+
+/* ==========================================
+   INTELLISTOCK - FORECASTING DASHBOARD
+========================================== */
+
+.forecasting-page {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.forecasting-page>* {
+  min-width: 0;
+}
+
+.forecasting-page .page-heading {
+  margin-bottom: 0;
+}
+
+.forecasting-page .notice {
+  margin: 0;
+}
+
+.forecasting-page .data-panel {
+  width: 100%;
+  margin: 0;
+  padding-bottom: 20px;
+}
+
+.forecasting-page .list-toolbar {
+  padding: 20px 22px;
+}
+
+.forecasting-page .form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0 22px 8px;
+  gap: 20px;
+}
+
+.forecasting-page .form-grid label {
+  gap: 9px;
+  line-height: 1.5;
+}
+
+.forecasting-page .form-grid select {
+  min-height: 43px;
+  font-size: 13px;
+}
+
+.forecasting-page .metric-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.forecasting-page .metric-card {
+  min-width: 0;
+  padding: 20px;
+}
+
+.forecasting-page .metric-top {
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.forecasting-page .metric-value {
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+
+.forecasting-page .metric-note {
+  line-height: 1.6;
+}
+
+.forecasting-page .panel-heading {
+  padding: 22px 24px 18px;
+}
+
+.forecasting-page .panel-heading p {
+  line-height: 1.6;
+}
+
+.forecasting-page .table-wrap th,
+.forecasting-page .table-wrap td {
+  padding: 14px 20px;
+}
+
+.forecasting-page .bottom-note {
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .forecasting-page .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .forecasting-page .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+
+  .forecasting-page .metric-grid,
+  .forecasting-page .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .forecasting-page .metric-card {
+    padding: 16px;
+  }
+
+  .forecasting-page .panel-heading {
+    padding: 17px;
+  }
+}
+
+/* ==========================================
+   FORECASTING - PRODUCT AND WAREHOUSE CARDS
+========================================== */
+
+.forecasting-page .forecast-identity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px 24px 22px;
+}
+
+.forecasting-page .forecast-identity-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #293950;
+  border-radius: 12px;
+  background: rgba(30, 48, 75, 0.35);
+}
+
+.forecasting-page .forecast-identity-item span {
+  color: #8fa6c5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.forecasting-page .forecast-identity-item strong {
+  color: #f1f5ff;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.forecasting-page .forecast-identity-item small {
+  color: #8fa6c5;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .forecasting-page .forecast-identity {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+}
+
+/* Forecast model information */
+
+.forecasting-page .forecast-model-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 24px 16px;
+  padding: 15px 18px;
+  border: 1px solid #293950;
+  border-radius: 10px;
+  background: rgba(30, 48, 75, 0.35);
+}
+
+.forecasting-page .forecast-model-name span {
+  color: #93a9c7;
+  font-size: 12px;
+}
+
+.forecasting-page .forecast-model-name strong {
+  color: #8bb5ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Forecasting - refined inner content alignment */
+
+/* Product and warehouse cards */
+.forecasting-page .forecast-identity-item {
+  padding: 20px 24px;
+}
+
+/* Inventory metric cards */
+.forecasting-page .metric-card {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Model information row */
+.forecasting-page .forecast-model-name {
+  padding-left: 22px;
+  padding-right: 22px;
+}
+
+/* Model and forecast table text */
+.forecasting-page .table-wrap th,
+.forecasting-page .table-wrap td {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Align supporting text with panel content */
+
+.forecasting-page .data-panel>.page-subtitle {
+  margin-left: 24px;
+  margin-right: 24px;
+  padding-left: 0;
+  padding-right: 0;
+  line-height: 1.7;
+}
+
+/* Align the bottom source information */
+.forecasting-page .bottom-note {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Inset inventory cards from the outer panel edges */
+
+.forecasting-page .data-panel .metric-grid {
+  margin-left: 24px;
+  margin-right: 24px;
+  width: auto;
+}
+
+/* Inset the critical stockout warning */
+
+.forecasting-page .data-panel .metric-grid+div {
+  margin-left: 24px !important;
+  margin-right: 24px !important;
+}
+
+/* Keep the inventory source note aligned */
+
+.forecasting-page .data-panel>.page-subtitle {
+  margin-left: 24px;
+  margin-right: 24px;
+}

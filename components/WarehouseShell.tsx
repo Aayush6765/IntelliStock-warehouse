@@ -21,8 +21,8 @@ import {
 } from "lucide-react";
 
 const navigation = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
-  
+  { href: "/overview", label: "Overview", icon: LayoutDashboard },
+  { href: "/forecasting", label: "Demand Forecasting", icon: BrainCircuit },
   { href: "/products", label: "Products", icon: Package },
   { href: "/inventory", label: "Inventory & bins", icon: Boxes },
   { href: "/stock", label: "Stock operations", icon: ArrowLeftRight },
