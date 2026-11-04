@@ -146,17 +146,6 @@
   }
 }
 
-/* StockPilot warehouse application */
-:root {
-  --background: #f6f8fb;
-  --foreground: #172033;
-  --muted: #697586;
-  --line: #e5eaf1;
-  --surface: #ffffff;
-  --brand: #2356d8;
-  --brand-dark: #1c45b4;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -2180,4 +2169,290 @@ button,
 .forecasting-page .data-panel>.page-subtitle {
   margin-left: 24px;
   margin-right: 24px;
+}
+
+/* FINAL FIX - DARK THEME FOR ALL WAREHOUSE PAGES */
+
+.metric-card,
+.panel,
+.data-panel,
+.operation-panel,
+.guidance-panel,
+.modal-card {
+  background: #111a2d !important;
+  color: #e8eefc !important;
+  border: 1px solid #293a56 !important;
+}
+
+.metric-top,
+.metric-card *,
+.panel *,
+.data-panel *,
+.operation-panel *,
+.guidance-panel * {
+  color: #cbd5e1;
+}
+
+.metric-value,
+.panel h2,
+.panel h3,
+.data-panel h2,
+.data-panel h3,
+.page-heading h1 {
+  color: #f1f5f9 !important;
+}
+
+.table-wrap,
+.table-wrap table {
+  background: #111a2d !important;
+}
+
+.table-wrap th {
+  background: #17243a !important;
+  color: #cbd5e1 !important;
+  border-color: #293a56 !important;
+}
+
+.table-wrap td {
+  background: #111a2d !important;
+  color: #cbd5e1 !important;
+  border-color: #293a56 !important;
+}
+
+.form-grid label {
+  color: #cbd5e1 !important;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea,
+.table-search,
+.workspace-search {
+  background: #101c30 !important;
+  color: #f1f5f9 !important;
+  border-color: #34445e !important;
+}
+
+.table-wrap td strong {
+  color: #f1f5f9 !important;
+}
+
+/* Override legacy light Tailwind utilities in dark workspace */
+.bg-white {
+  background-color: #111a2d !important;
+  color: #e8eefc !important;
+}
+
+.bg-gray-50 {
+  background-color: #17243a !important;
+  color: #cbd5e1 !important;
+}
+
+.bg-gray-100 {
+  background-color: #20314e !important;
+  color: #cbd5e1 !important;
+}
+
+.text-gray-500,
+.text-gray-600,
+.text-gray-700,
+.text-gray-900 {
+  color: #cbd5e1 !important;
+}
+
+.border-gray-200,
+.border-gray-300,
+.divide-gray-100 {
+  border-color: #293a56 !important;
+}
+
+.hover\:bg-gray-50:hover {
+  background-color: #1b2b45 !important;
+}
+
+/* IntelliStock - fix slate colors in operational pages */
+
+.bg-slate-50,
+thead.bg-slate-50 {
+  background-color: #17243a !important;
+}
+
+.bg-slate-100 {
+  background-color: #20314e !important;
+}
+
+.text-slate-900,
+.text-slate-800,
+.text-slate-700 {
+  color: #e8eefc !important;
+}
+
+.text-slate-600,
+.text-slate-500,
+.text-slate-400 {
+  color: #a9bad3 !important;
+}
+
+table th {
+  background-color: #17243a !important;
+  color: #dbeafe !important;
+}
+
+table td {
+  color: #dbeafe !important;
+}
+
+table tbody tr:hover {
+  background-color: #1b2b45 !important;
+}
+
+
+/* IntelliStock operational pages — match Transaction History */
+
+.ops-page {
+  color: var(--foreground, #e8eefc);
+}
+
+.ops-page h1,
+.ops-page h2,
+.ops-page h3,
+.ops-page .text-slate-900,
+.ops-page .text-slate-800,
+.ops-page .text-gray-900,
+.ops-page .text-gray-800 {
+  color: #e8eefc !important;
+}
+
+.ops-page .text-slate-700,
+.ops-page .text-slate-600,
+.ops-page .text-gray-700,
+.ops-page .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+.ops-page .text-slate-500,
+.ops-page .text-gray-500,
+.ops-page .text-slate-400,
+.ops-page .text-gray-400 {
+  color: #94a3b8 !important;
+}
+
+.ops-page .bg-white,
+.ops-page form.bg-white,
+.ops-page section.bg-white {
+  background-color: #111a2d !important;
+  color: #e8eefc !important;
+}
+
+.ops-page .bg-slate-50,
+.ops-page .bg-gray-50,
+.ops-page thead,
+.ops-page thead tr {
+  background-color: #19263d !important;
+  color: #cbd5e1 !important;
+}
+
+.ops-page .bg-slate-100,
+.ops-page .bg-gray-100 {
+  background-color: #22324e !important;
+  color: #dbeafe !important;
+}
+
+.ops-page .border-slate-200,
+.ops-page .border-slate-100,
+.ops-page .border-gray-200,
+.ops-page .border-gray-300,
+.ops-page .divide-slate-100> :not([hidden])~ :not([hidden]),
+.ops-page .divide-gray-100> :not([hidden])~ :not([hidden]) {
+  border-color: #293a56 !important;
+}
+
+.ops-page table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #dbeafe;
+}
+
+.ops-page th {
+  background: #19263d !important;
+  color: #aebed5 !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #293a56;
+}
+
+.ops-page td {
+  color: #dbeafe !important;
+  border-bottom: 1px solid #293a56;
+}
+
+.ops-page tbody tr:hover {
+  background: #17243a !important;
+}
+
+.ops-page input:not([type="checkbox"]),
+.ops-page select,
+.ops-page textarea {
+  background-color: #0d1729 !important;
+  color: #e8eefc !important;
+  border-color: #34445e !important;
+}
+
+.ops-page input::placeholder,
+.ops-page textarea::placeholder {
+  color: #8293ad !important;
+}
+
+.ops-page option {
+  background: #111a2d;
+  color: #e8eefc;
+}
+
+.ops-page .rounded-2xl.border,
+.ops-page .rounded-xl.border {
+  border-color: #293a56 !important;
+}
+
+.ops-page .hover\:bg-slate-50:hover,
+.ops-page .hover\:bg-gray-50:hover {
+  background: #17243a !important;
+}
+
+.ops-page .bg-blue-50 {
+  background-color: #1b3153 !important;
+}
+
+.ops-page .text-blue-700,
+.ops-page .text-blue-600 {
+  color: #8db4ff !important;
+}
+
+.ops-page .bg-emerald-50 {
+  background-color: #12372f !important;
+}
+
+.ops-page .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+.ops-page .bg-red-50 {
+  background-color: #3a1d2a !important;
+}
+
+.ops-page .text-red-700 {
+  color: #fda4af !important;
+}
+
+.ops-page .bg-amber-50 {
+  background-color: #3b2d17 !important;
+}
+
+.ops-page .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+.ops-page .shadow-sm {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .14) !important;
 }

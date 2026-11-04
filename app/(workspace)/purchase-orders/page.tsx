@@ -288,7 +288,7 @@ export default function PurchaseOrdersPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="ops-page space-y-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                     <p className="text-sm text-gray-500">Procurement</p>

@@ -249,7 +249,7 @@ export default function GoodsReceiptsPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="ops-page space-y-6">
             <div>
                 <p className="text-sm text-gray-500">Warehouse operations</p>
                 <h1 className="text-3xl font-bold tracking-tight">

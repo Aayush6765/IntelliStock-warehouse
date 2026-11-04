@@ -294,7 +294,7 @@ export default function DispatchesPage() {
     ).length;
 
     return (
-        <div className="space-y-6">
+        <div className="ops-page space-y-6">
             <div className="page-heading">
                 <div>
                     <div className="eyebrow">OUTBOUND OPERATIONS</div>

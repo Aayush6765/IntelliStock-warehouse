@@ -120,7 +120,7 @@ export default function SuppliersPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="ops-page space-y-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">

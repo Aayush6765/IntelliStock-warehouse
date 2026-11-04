@@ -241,7 +241,7 @@ export default function StockCountsPage() {
     };
 
     return (
-        <main className="space-y-6 p-5 md:p-8">
+        <main className="ops-page space-y-6 p-5 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold">
