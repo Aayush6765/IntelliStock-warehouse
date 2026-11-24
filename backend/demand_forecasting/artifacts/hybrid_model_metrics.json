@@ -1,0 +1,15 @@
+{
+    "model": "LightGBM",
+    "approach": "External learning with business calibration",
+    "historical_records": 913000,
+    "training_records": 884000,
+    "testing_records": 15000,
+    "mae": 5.371644787936572,
+    "rmse": 6.9654635864990935,
+    "wape": 11.995455154612642,
+    "baseline_wape": 21.39226749638981,
+    "evaluation_source": "Kaggle historical dataset",
+    "evaluation_type": "Rolling one-day-ahead holdout",
+    "business_accuracy_validated": false,
+    "trained_at": "2026-11-24T18:20:25.748733+00:00"
+}

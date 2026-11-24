@@ -1,86 +1,197 @@
-# IntelliStock — Warehouse Management System
 
-IntelliStock is a warehouse-focused inventory management application built with Next.js, React, TypeScript, Tailwind CSS, and PostgreSQL.
+# IntelliStock - Intelligent Warehouse Management System
 
-## Current scope
+IntelliStock is a warehouse management and business intelligence
+application designed to simplify inventory operations, monitor
+stock levels, and support intelligent replenishment planning.
 
-- Warehouse dashboard and navigation
-- Product catalogue with SKU-based records
-- Bin-level inventory lookup
-- Stock receipt, issue, transfer, and positive adjustment workflows
+## Features
+
+- Centralized warehouse management dashboard
+- SKU-based product management
+- Multiple warehouse and bin management
+- Real-time inventory tracking
+- Warehouse-level low-stock identification
+- Stock receipts, issues, transfers and adjustments
 - Stock transaction history
-- PostgreSQL schema and API routes for the core inventory workflows
+- Supplier management
+- Purchase order management
+- Goods receipt and dispatch management
+- AI-powered demand forecasting
+- Inventory shortage prediction
+- Intelligent replenishment recommendations
+- Historical demand visualization
 
-See [`IMPLEMENTATION-STATUS.md`](./IMPLEMENTATION-STATUS.md) for what is implemented, what still needs work, and the manual smoke-test checklist. This is an in-progress project; do not treat it as production-ready.
+## Technology Stack
 
-## Requirements
+### Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Recharts
+- Lucide React
 
-- Node.js LTS and npm
-- PostgreSQL 14+ (local or hosted)
-- Git (recommended)
+### Backend
+- Next.js API Routes
+- Python
+- FastAPI
+- PostgreSQL
 
-## Run locally
+### Machine Learning
+- LightGBM
+- Scikit-learn
+- Pandas
+- NumPy
+- Joblib
 
-1. Install dependencies:
+## Hybrid Demand Forecasting
 
-   ```bash
-   npm ci
-   ```
+IntelliStock uses a hybrid forecasting approach combining
+historical retail demand patterns with live warehouse
+transaction data.
 
-2. Create a local environment file by copying `.env.example` to `.env` and update `DATABASE_URL` for your PostgreSQL database. Never commit `.env` or real credentials.
+The LightGBM model learns from the Kaggle Store Item Demand
+Forecasting dataset. Actual PostgreSQL ISSUE transactions
+are used to construct product-specific demand history
+during forecasting.
 
-3. Create the database named `stockpilot` (or update the connection string to an existing database).
+The system supports:
 
-4. Apply the schema:
+- 7-day, 14-day and 30-day forecasts
+- Product-specific demand prediction
+- Warehouse-specific inventory balances
+- Projected inventory shortages
+- Stock risk classification
+- Suggested replenishment quantities
+- Insufficient-data detection
 
-   ```bash
-   npm run db:setup
-   ```
+## Model Performance
 
-   This script requires the PostgreSQL `psql` command-line client and a valid `DATABASE_URL`.
+Evaluation dataset: Kaggle Store Item Demand Forecasting
 
-5. Start the development server:
+| Metric | Result |
+|---|---:|
+| Historical records | 913,000 |
+| Training records | 884,000 |
+| Testing records | 15,000 |
+| MAE | 5.37 |
+| RMSE | 6.97 |
+| LightGBM WAPE | 12.00% |
+| Seasonal-naive WAPE | 21.39% |
+| Relative WAPE reduction | 43.92% |
 
-   ```bash
-   npm run dev
-   ```
+Evaluation uses a chronological rolling one-day-ahead holdout.
 
-6. Open `http://localhost:3000`.
+These results measure external historical forecasting
+performance. Actual warehouse forecasting accuracy
+has not yet been validated.
 
-Before relying on the app, complete the smoke tests in `IMPLEMENTATION-STATUS.md`. A production build and live PostgreSQL integration test have not yet been confirmed in this environment.
+## Prerequisites
 
-## Git workflow
+- Node.js and npm
+- Python 3.13 (tested environment)
+- PostgreSQL 14 or later
+- Git
 
-Create a private GitHub repository named `stockpilot-warehouse` (do not initialize it with a README, license, or `.gitignore` because those files are already in this project). Then, from this folder:
+## Installation
 
-```bash
-git init
-git add .
-git status
-git commit -m "chore: establish StockPilot baseline"
-git branch -M main
-git remote add origin https://github.com/YOUR-GITHUB-USERNAME/stockpilot-warehouse.git
-git push -u origin main
-```
+Clone the repository and open the project directory.
 
-Replace `YOUR-GITHUB-USERNAME` with your GitHub username and use the repository URL shown by GitHub. If Git says the author identity is unknown, configure it with your preferred Git name and email.
+Install JavaScript dependencies:
 
-For each feature, make a small change and review it before committing:
+    npm ci
 
-```bash
-git status
-git diff
-git add path/to/changed-file
- git commit -m "feat: describe the change"
-git push
-```
+Install Python dependencies:
 
-If you need to undo an uncommitted edit to a file, inspect it first with `git diff`; avoid destructive reset/clean commands unless you understand exactly what they remove.
+    python -m pip install -r backend/demand_forecasting/requirements.txt
 
-## Important repository hygiene
+Create a .env.local file using .env.example as a reference.
 
-- Commit `package-lock.json`; it makes dependency installs reproducible.
-- Do not commit `.env`, passwords, API keys, database dumps, `node_modules`, `.next`, Python virtual environments, or generated cache files.
-- Keep `.env.example` free of real secrets.
-- Do not commit live customer or business data.
-- The current API is not authenticated. Keep the app local/private until access controls and deployment security are addressed.
+Configure DATABASE_URL with your PostgreSQL connection string.
+
+Create the PostgreSQL database and apply db/schema.sql
+using pgAdmin or the PostgreSQL command-line client.
+
+Ensure PostgreSQL is running before starting the application.
+
+## Running the Application
+
+Start IntelliStock using a single command:
+
+    npm run dev
+
+This automatically starts:
+
+- Next.js on port 3000
+- Hybrid FastAPI forecasting service on port 8003
+
+Open the application:
+
+    http://localhost:3000
+
+Forecasting dashboard:
+
+    http://localhost:3000/forecasting
+
+No separate Python server command is required.
+
+## Model Retraining
+
+The existing trained model is loaded automatically at startup.
+
+To retrain the model manually:
+
+    python backend/demand_forecasting/train_hybrid_model.py
+
+The original historical dataset must be available at:
+
+    backend/dataset/store_item_demand/train.csv/train.csv
+
+## Project Structure
+
+    IntelliStock-Warehouse/
+    |-- app/
+    |-- backend/
+    |   |-- dataset/
+    |   |-- demand_forecasting/
+    |   |   |-- artifacts/
+    |   |   |-- database.py
+    |   |   |-- hybrid_api.py
+    |   |   |-- train_hybrid_model.py
+    |   |   |-- requirements.txt
+    |   |   |-- README.txt
+    |-- components/
+    |-- db/
+    |-- lib/
+    |-- public/
+    |-- package.json
+    |-- README.md
+
+## Current Limitations
+
+- Forecasting requires sufficient recorded demand history.
+- Days without recorded ISSUE transactions are treated as
+  zero recorded demand, which may not reflect unmet demand.
+- Warehouse forecasting accuracy requires further validation.
+- Replenishment suggestions do not account for supplier lead
+  times or incoming purchase orders.
+- Authentication and production deployment security require
+  further development.
+
+## Security and Privacy
+
+Database credentials and private business records must not
+be committed to version control.
+
+The application is intended for local development and
+controlled demonstration until production security
+requirements are implemented.
+
+## Project Status
+
+Core warehouse management and hybrid demand forecasting
+have been implemented and tested in a local environment.
+
+Further testing and validation are required before
+production deployment.

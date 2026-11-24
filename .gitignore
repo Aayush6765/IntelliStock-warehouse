@@ -40,3 +40,15 @@ Thumbs.db
 # Secrets / private keys
 *.pem
 *.key
+
+# Python generated files
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Private database configuration
+.env.local
+
+# Private warehouse transaction history
+backend/demand_forecasting/artifacts/hybrid_business_history.csv

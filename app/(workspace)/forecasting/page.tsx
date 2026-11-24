@@ -10,666 +10,630 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
+    Legend,
 } from "recharts";
-import {
-    BrainCircuit,
-    RefreshCw,
-    TrendingUp,
-    CalendarDays,
-    Store,
-    Package,
-    AlertCircle,
-    Warehouse,
-    ShieldAlert,
-    ShoppingCart,
-    Clock,
-} from "lucide-react";
 
-type ForecastPoint = {
-    date: string;
-    predicted_sales: number;
+type Product = {
+    id: string;
+    name: string;
+    sku: string;
+    unit: string;
+    onHand: number;
+    isActive: boolean;
 };
 
-type ForecastResponse = {
-    store_id: number;
-    item_id: number;
-    forecast_days: number;
-    predicted_total: number;
-    average_daily_demand: number;
-    forecast: ForecastPoint[];
-    data_source: string;
-    forecast_type: string;
+type Warehouse = {
+    warehouseId: string;
+    warehouseName: string;
+};
+
+type Forecast = {
+    status: "success" | "insufficient_data";
+    message?: string;
+    warning?: string;
+    product_name: string;
+    warehouse_name: string;
+    current_stock: number;
+    reorder_level: number;
+    days: number;
+    model: string;
+    history_days?: number;
+    observed_issue_days?: number;
+    total_recorded_demand?: number;
+    total_predicted_demand: number | null;
+    average_daily_demand?: number;
+    projected_stock?: number;
+    projected_shortage?: number;
+    suggested_reorder: number | null;
+    stockout_risk?: string;
+    history: {
+        date: string;
+        demand: number;
+    }[];
+    forecast: {
+        date: string;
+        predicted_demand: number;
+    }[];
 };
 
 type Metrics = {
-    model: string;
-    validation: {
-        baseline: { mae: number; rmse: number; wape_percent: number };
-        lightgbm: { mae: number; rmse: number; wape_percent: number };
-    };
-    validation_method: string;
+    historical_records: number;
+    training_records: number;
+    testing_records: number;
+    mae: number;
+    rmse: number;
+    wape: number;
+    baseline_wape: number;
+    evaluation_source: string;
+    evaluation_type: string;
 };
 
-type InventoryRisk = {
-    source: string;
-    forecastType: string;
-    product: {
-        id: string;
-        sku: string;
-        name: string;
-        unit: string;
-    };
-    warehouse: {
-        id: string;
-        name: string;
-    };
-    mapping: {
-        storeId: number;
-        itemId: number;
-        note: string;
-    };
-    inventory: {
-        onHand: number;
-        reorderLevel: number;
-        unit: string;
-    };
-    demand: {
-        horizonDays: number;
-        predictedTotal: number;
-        averageDaily: number;
-        daysOfStockRemaining: number | null;
-    };
-    risk: "CRITICAL" | "HIGH" | "MODERATE" | "LOW" | "NO_DEMAND";
-    suggestedReorderQuantity: number;
-    recommendation: string;
-};
+const API = "http://127.0.0.1:8003";
 
-const PRODUCT_ID = "2ddd1bff-f2fe-4925-82cf-672efdc39069";
-const WAREHOUSE_ID = "dafa2cad-fcb0-48b9-9adb-597df4491277";
+const panel =
+    "rounded-xl border border-slate-700 bg-slate-900 p-5";
+
+const field =
+    "w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-3 text-white";
+
+async function getJSON<T>(url: string): Promise<T> {
+    const response = await fetch(url, {
+        cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            typeof data.detail === "string"
+                ? data.detail
+                : `Request failed: ${response.status}`
+        );
+    }
+
+    return data as T;
+}
 
 export default function ForecastingPage() {
-    const [store, setStore] = useState(1);
-    const [item, setItem] = useState(1);
+    const [products, setProducts] = useState<Product[]>([]);
+    const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+    const [productId, setProductId] = useState("");
+    const [warehouseId, setWarehouseId] = useState("");
     const [days, setDays] = useState(7);
 
-    const [forecast, setForecast] = useState<ForecastResponse | null>(null);
+    const [result, setResult] = useState<Forecast | null>(null);
     const [metrics, setMetrics] = useState<Metrics | null>(null);
-    const [inventoryRisk, setInventoryRisk] =
-        useState<InventoryRisk | null>(null);
-
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [riskError, setRiskError] = useState("");
+    const [metricsError, setMetricsError] = useState("");
 
-    async function loadData() {
-        setLoading(true);
-        setError("");
-        setRiskError("");
-
-        try {
-            const [forecastResponse, metricsResponse, riskResponse] =
-                await Promise.all([
-                    fetch(
-                        `http://localhost:8001/forecast?store_id=${store}&item_id=${item}&days=${days}`,
-                        { cache: "no-store" }
-                    ),
-                    fetch("http://localhost:8001/metrics", {
-                        cache: "no-store",
-                    }),
-                    fetch(
-                        `/api/forecasting/inventory-risk?productId=${PRODUCT_ID}&warehouseId=${WAREHOUSE_ID}&storeId=${store}&itemId=${item}&days=${days}`,
-                        { cache: "no-store" }
-                    ),
+    useEffect(() => {
+        async function initialize() {
+            try {
+                const [p, locations] = await Promise.all([
+                    getJSON<Product[]>("/api/products"),
+                    getJSON<Warehouse[]>("/api/locations"),
                 ]);
 
-            const forecastData = await forecastResponse.json();
-            const metricsData = await metricsResponse.json();
-            const riskData = await riskResponse.json();
+                const active = p.filter((item) => item.isActive);
 
-            if (!forecastResponse.ok) {
-                throw new Error(
-                    forecastData.detail || "Could not load forecast"
+                const unique = Array.from(
+                    new Map(
+                        locations.map((w) => [w.warehouseId, w])
+                    ).values()
+                );
+
+                setProducts(active);
+                setWarehouses(unique);
+
+                setProductId(
+                    active.find((p) => Number(p.onHand) > 0)?.id ||
+                    active[0]?.id ||
+                    ""
+                );
+
+                setWarehouseId(unique[0]?.warehouseId || "");
+            } catch (err) {
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : "Could not load database records."
                 );
             }
+        }
 
-            if (!metricsResponse.ok) {
-                throw new Error(
-                    metricsData.detail || "Could not load model metrics"
-                );
-            }
+        initialize();
 
-            setForecast(forecastData);
-            setMetrics(metricsData);
+        getJSON<Metrics>(`${API}/metrics`)
+            .then(setMetrics)
+            .catch(() =>
+                setMetricsError("Model metrics unavailable.")
+            );
+    }, []);
 
-            if (!riskResponse.ok) {
-                setInventoryRisk(null);
-                setRiskError(
-                    riskData.error || "Could not calculate inventory risk."
-                );
-            } else {
-                setInventoryRisk(riskData);
-            }
+    const product = products.find((p) => p.id === productId);
+    const unit = product?.unit || "units";
+
+    const success = result?.status === "success";
+
+    const chartData = result
+        ? [
+            ...result.history.map((row) => ({
+                date: row.date.slice(5),
+                historical: row.demand,
+                predicted: null,
+            })),
+            ...result.forecast.map((row) => ({
+                date: row.date.slice(5),
+                historical: null,
+                predicted: row.predicted_demand,
+            })),
+        ]
+        : [];
+
+    function clearResult() {
+        setResult(null);
+        setError("");
+    }
+
+    async function generateForecast() {
+        setLoading(true);
+        clearResult();
+
+        try {
+            const params = new URLSearchParams({
+                product_id: productId,
+                warehouse_id: warehouseId,
+                days: String(days),
+            });
+
+            const data = await getJSON<Forecast>(
+                `${API}/forecast?${params}`
+            );
+
+            setResult(data);
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to connect to forecasting services"
+                    : "Unable to generate forecast."
             );
         } finally {
             setLoading(false);
         }
     }
 
-    useEffect(() => {
-        void loadData();
-    }, [store, item, days]);
-
-    const number = (value: number) =>
-        new Intl.NumberFormat("en-IN", {
-            maximumFractionDigits: 2,
-        }).format(value);
-
-    const riskColor = (risk: InventoryRisk["risk"]) => {
-        switch (risk) {
-            case "CRITICAL":
-                return "#dc2626";
-            case "HIGH":
-                return "#ea580c";
-            case "MODERATE":
-                return "#d97706";
-            case "LOW":
-                return "#16a34a";
-            default:
-                return "#64748b";
-        }
-    };
-
     return (
-        <div className="forecasting-page">
-            <div className="page-heading">
-                <div>
-                    <div className="eyebrow">ARTIFICIAL INTELLIGENCE</div>
-                    <h1>Demand Forecasting</h1>
-                    <p className="page-subtitle">
-                        Explore machine-learning demand predictions and warehouse
-                        inventory risk.
-                    </p>
-                </div>
+        <div className="space-y-6 p-6 text-slate-100">
+            <div>
+                <p className="text-sm font-semibold text-blue-400">
+                    INTELLISTOCK AI
+                </p>
 
-                <button
-                    className="btn btn-secondary"
-                    onClick={() => void loadData()}
-                    disabled={loading}
-                >
-                    <RefreshCw size={16} /> Refresh
-                </button>
+                <h1 className="mt-1 text-3xl font-bold">
+                    Intelligent Demand Forecasting
+                </h1>
+
+                <p className="mt-2 text-slate-400">
+                    Hybrid LightGBM forecasting and inventory
+                    replenishment planning.
+                </p>
             </div>
 
-            <div className="notice notice-warning">
-                <AlertCircle size={18} />
-                <div>
-                    <strong>Demonstration forecasting data</strong>
-                    <p>
-                        Demand predictions use the Kaggle historical sales dataset.
-                        Inventory quantities are read from your actual IntelliStock
-                        PostgreSQL database. Kaggle store/item IDs are demonstration
-                        mappings and are not actual warehouse demand records.
-                    </p>
-                </div>
+            <div className="rounded-xl border border-blue-700 bg-blue-950/40 p-4 text-sm text-blue-200">
+                Hybrid forecasting uses historical Kaggle sales
+                patterns and live PostgreSQL stock transactions.
+                Warehouse forecasting accuracy is not yet validated.
             </div>
 
-            <section className="panel data-panel">
-                <div className="list-toolbar">
+            <div className={panel}>
+                <h2 className="mb-4 text-lg font-semibold">
+                    Forecast Configuration
+                </h2>
+
+                <div className="grid gap-4 md:grid-cols-3">
                     <div>
-                        <h2>Forecast configuration</h2>
-                        <p>Select a demonstration store, item and prediction horizon.</p>
+                        <label className="mb-2 block text-sm text-slate-400">
+                            Warehouse
+                        </label>
+
+                        <select
+                            className={field}
+                            value={warehouseId}
+                            disabled={loading}
+                            onChange={(e) => {
+                                setWarehouseId(e.target.value);
+                                clearResult();
+                            }}
+                        >
+                            {warehouses.map((w) => (
+                                <option
+                                    key={w.warehouseId}
+                                    value={w.warehouseId}
+                                >
+                                    {w.warehouseName}
+                                </option>
+                            ))}
+                        </select>
                     </div>
-                </div>
 
-                <div className="form-grid">
-                    <label>
-                        <Store size={15} /> Store
+                    <div>
+                        <label className="mb-2 block text-sm text-slate-400">
+                            Product
+                        </label>
+
                         <select
-                            value={store}
-                            onChange={(e) => setStore(Number(e.target.value))}
+                            className={field}
+                            value={productId}
+                            disabled={loading}
+                            onChange={(e) => {
+                                setProductId(e.target.value);
+                                clearResult();
+                            }}
                         >
-                            {Array.from({ length: 10 }, (_, i) => i + 1).map((id) => (
-                                <option key={id} value={id}>
-                                    Store {id}
+                            {products.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.name} - {p.sku}
                                 </option>
                             ))}
                         </select>
-                    </label>
+                    </div>
 
-                    <label>
-                        <Package size={15} /> Item
-                        <select
-                            value={item}
-                            onChange={(e) => setItem(Number(e.target.value))}
-                        >
-                            {Array.from({ length: 50 }, (_, i) => i + 1).map((id) => (
-                                <option key={id} value={id}>
-                                    Item {id}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    <div>
+                        <label className="mb-2 block text-sm text-slate-400">
+                            Forecast Horizon
+                        </label>
 
-                    <label>
-                        <CalendarDays size={15} /> Forecast horizon
                         <select
+                            className={field}
                             value={days}
-                            onChange={(e) => setDays(Number(e.target.value))}
+                            disabled={loading}
+                            onChange={(e) => {
+                                setDays(Number(e.target.value));
+                                clearResult();
+                            }}
                         >
                             <option value={7}>Next 7 days</option>
                             <option value={14}>Next 14 days</option>
                             <option value={30}>Next 30 days</option>
                         </select>
-                    </label>
-                </div>
-            </section>
-
-            {error && (
-                <div className="notice notice-warning">
-                    <AlertCircle size={18} />
-                    <div>
-                        <strong>Forecast unavailable</strong>
-                        <p>{error}</p>
-                        <p>Check that FastAPI is running on port 8001.</p>
                     </div>
                 </div>
-            )}
 
-            <div className="metric-grid">
-                <Metric
-                    title="Predicted total demand"
-                    value={loading ? "—" : number(forecast?.predicted_total ?? 0)}
-                    note={`Units over ${days} days`}
-                    icon={<TrendingUp size={19} />}
-                    tone="blue"
-                />
+                <button
+                    onClick={generateForecast}
+                    disabled={loading || !productId || !warehouseId}
+                    className="mt-5 rounded-lg bg-blue-600 px-6 py-3 font-semibold hover:bg-blue-500 disabled:opacity-50"
+                >
+                    {loading
+                        ? "Generating AI Forecast..."
+                        : "Generate AI Forecast"}
+                </button>
 
-                <Metric
-                    title="Average daily demand"
-                    value={loading ? "—" : number(forecast?.average_daily_demand ?? 0)}
-                    note="Predicted units per day"
-                    icon={<CalendarDays size={19} />}
-                    tone="violet"
-                />
-
-                <Metric
-                    title="Forecast horizon"
-                    value={`${days} days`}
-                    note={`Store ${store} · Item ${item}`}
-                    icon={<Store size={19} />}
-                    tone="green"
-                />
-
-                <Metric
-                    title="Forecast model"
-                    value="LightGBM"
-                    note="Gradient boosting regressor"
-                    icon={<BrainCircuit size={19} />}
-                    tone="amber"
-                />
+                {error && (
+                    <div className="mt-4 rounded-lg bg-red-950 p-3 text-red-300">
+                        {error}
+                    </div>
+                )}
             </div>
 
-            {/* Actual warehouse inventory intelligence */}
-            <section className="panel data-panel">
-                <div className="panel-heading">
-                    <div>
-                        <div className="eyebrow">WAREHOUSE INVENTORY INTELLIGENCE</div>
-                        <h2>Stockout risk & replenishment</h2>
-                        <p>
-                            Actual PostgreSQL stock compared with the selected
-                            demonstration demand forecast.
-                        </p>
-                    </div>
+            {result && (
+                <>
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        {[
+                            {
+                                label: "Current Stock",
+                                value: result.current_stock,
+                                color: "text-white",
+                            },
+                            {
+                                label: "Predicted Demand",
+                                value: result.total_predicted_demand?.toFixed(2) ?? "N/A",
+                                color: "text-blue-400",
+                            },
+                            {
+                                label: "Projected Stock",
+                                value: result.projected_stock?.toFixed(2) ?? "N/A",
+                                color: "text-amber-400",
+                            },
+                            {
+                                label: "Suggested Reorder",
+                                value: result.suggested_reorder ?? "N/A",
+                                color: "text-emerald-400",
+                            },
+                        ].map((item) => (
+                            <div key={item.label} className={panel}>
+                                <p className="text-sm text-slate-400">
+                                    {item.label}
+                                </p>
 
-                    {inventoryRisk && (
-                        <span
-                            style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 6,
-                                borderRadius: 20,
-                                padding: "7px 12px",
-                                background: `${riskColor(inventoryRisk.risk)}18`,
-                                color: riskColor(inventoryRisk.risk),
-                                fontWeight: 700,
-                                fontSize: 12,
-                            }}
-                        >
-                            <ShieldAlert size={15} />
-                            {inventoryRisk.risk.replace("_", " ")}
-                        </span>
-                    )}
-                </div>
+                                <p className={`mt-3 text-3xl font-bold ${item.color}`}>
+                                    {item.value}
+                                </p>
 
-                {riskError && (
-                    <div className="notice notice-warning">
-                        <AlertCircle size={18} />
-                        <div>
-                            <strong>Inventory risk unavailable</strong>
-                            <p>{riskError}</p>
-                        </div>
-                    </div>
-                )}
-
-                {loading ? (
-                    <div className="loading-row">
-                        Loading warehouse inventory intelligence…
-                    </div>
-                ) : inventoryRisk ? (
-                    <>
-                        <div className="forecast-identity">
-                            <div className="forecast-identity-item">
-                                <span>Product</span>
-                                <strong>{inventoryRisk.product.name}</strong>
-                                <small>SKU: {inventoryRisk.product.sku}</small>
+                                <p className="mt-2 text-xs text-slate-500">
+                                    {unit}
+                                </p>
                             </div>
+                        ))}
+                    </div>
 
-                            <div className="forecast-identity-item">
-                                <span>Warehouse</span>
-                                <strong>{inventoryRisk.warehouse.name}</strong>
-                                <small>Active facility</small>
-                            </div>
-                        </div>
-                        <div className="metric-grid">
-                            <Metric
-                                title="Actual stock on hand"
-                                value={number(inventoryRisk.inventory.onHand)}
-                                note={inventoryRisk.inventory.unit}
-                                icon={<Package size={19} />}
-                                tone="blue"
-                            />
+                    {!success && (
+                        <div className="rounded-xl border border-amber-700 bg-amber-950/40 p-5">
+                            <h2 className="font-semibold text-amber-300">
+                                Insufficient Demand History
+                            </h2>
 
-                            <Metric
-                                title="Days of stock remaining"
-                                value={
-                                    inventoryRisk.demand.daysOfStockRemaining === null
-                                        ? "N/A"
-                                        : `${number(
-                                            inventoryRisk.demand.daysOfStockRemaining
-                                        )} days`
-                                }
-                                note="Estimated using average daily forecast"
-                                icon={<Clock size={19} />}
-                                tone="violet"
-                            />
+                            <p className="mt-2 text-sm text-amber-200">
+                                {result.message}
+                            </p>
 
-                            <Metric
-                                title="Reorder level"
-                                value={number(inventoryRisk.inventory.reorderLevel)}
-                                note={inventoryRisk.inventory.unit}
-                                icon={<Warehouse size={19} />}
-                                tone="green"
-                            />
-
-                            <Metric
-                                title="Suggested replenishment"
-                                value={number(inventoryRisk.suggestedReorderQuantity)}
-                                note={inventoryRisk.inventory.unit}
-                                icon={<ShoppingCart size={19} />}
-                                tone="amber"
-                            />
-                        </div>
-
-                        <div
-                            style={{
-                                marginTop: 20,
-                                padding: 16,
-                                borderRadius: 10,
-                                background: `${riskColor(inventoryRisk.risk)}12`,
-                                border: `1px solid ${riskColor(inventoryRisk.risk)}45`,
-                            }}
-                        >
-                            <strong
-                                style={{
-                                    color: riskColor(inventoryRisk.risk),
-                                }}
-                            >
-                                {inventoryRisk.risk === "CRITICAL"
-                                    ? "Critical stockout risk"
-                                    : inventoryRisk.risk === "HIGH"
-                                        ? "High stockout risk"
-                                        : inventoryRisk.risk === "MODERATE"
-                                            ? "Moderate inventory risk"
-                                            : inventoryRisk.risk === "NO_DEMAND"
-                                                ? "No forecast demand recorded"
-                                                : "Low inventory risk"}
-                            </strong>
-
-                            <p style={{ marginTop: 8 }}>
-                                {inventoryRisk.recommendation}
+                            <p className="mt-2 text-sm text-slate-400">
+                                Record genuine outgoing stock transactions
+                                to build usable demand history.
+                                No artificial forecast has been generated.
                             </p>
                         </div>
+                    )}
 
-                        <p className="page-subtitle" style={{ marginTop: 14 }}>
-                            Inventory source: PostgreSQL · Demand source: Kaggle
-                            demonstration forecast. No inventory or purchase order has
-                            been changed by this analysis.
-                        </p>
-                    </>
-                ) : (
-                    !riskError && (
-                        <div className="empty-state compact">
-                            Inventory intelligence is not available.
-                        </div>
-                    )
-                )}
-            </section>
+                    {success && (
+                        <div className={panel}>
+                            <h2 className="text-lg font-semibold">
+                                Inventory Recommendation
+                            </h2>
 
-            <section className="panel data-panel">
-                <div className="panel-heading">
-                    <div>
-                        <h2>Predicted demand trend</h2>
-                        <p>Daily forecast for the selected store and item.</p>
-                    </div>
-                </div>
+                            <p className={`mt-3 font-bold ${result.stockout_risk === "HIGH"
+                                    ? "text-red-400"
+                                    : result.stockout_risk === "MEDIUM"
+                                        ? "text-amber-400"
+                                        : "text-emerald-400"
+                                }`}>
+                                Inventory Risk: {result.stockout_risk}
+                            </p>
 
-                <div style={{ width: "100%", height: 320, padding: "12px 4px" }}>
-                    {loading ? (
-                        <div className="loading-row">Loading forecast…</div>
-                    ) : forecast?.forecast.length ? (
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={forecast.forecast}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis
-                                    dataKey="date"
-                                    tickFormatter={(value) =>
-                                        new Date(value + "T00:00:00").toLocaleDateString(
-                                            "en-IN",
-                                            { day: "numeric", month: "short" }
-                                        )
-                                    }
-                                />
-                                <YAxis />
-                                <Tooltip
-                                    formatter={(value) => [
-                                        `${number(Number(value))} units`,
-                                        "Predicted demand",
-                                    ]}
-                                    contentStyle={{
-                                        backgroundColor: "#111c30",
-                                        border: "1px solid #334766",
-                                        borderRadius: "12px",
-                                        color: "#f1f5ff",
-                                        padding: "12px 16px",
-                                        boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
-                                    }}
-                                    labelStyle={{
-                                        color: "#93b4e8",
-                                        fontWeight: 700,
-                                        marginBottom: 6,
-                                    }}
-                                    itemStyle={{
-                                        color: "#ffffff",
-                                        fontSize: 13,
-                                    }}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="predicted_sales"
-                                    name="Predicted demand"
-                                    stroke="#2563eb"
-                                    strokeWidth={3}
-                                    dot={{ r: 3 }}
-                                    activeDot={{ r: 6 }}
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    ) : (
-                        <div className="empty-state compact">
-                            No forecast records available.
+                            <p className="mt-3 text-slate-300">
+                                {result.product_name} has{" "}
+                                {result.current_stock} {unit} in stock.
+                                Predicted demand over {result.days} days
+                                is {result.total_predicted_demand?.toFixed(2)}.
+                            </p>
+
+                            <p className="mt-2 text-slate-300">
+                                Reorder level: {result.reorder_level} {unit}.
+                                Suggested replenishment:{" "}
+                                <strong>{result.suggested_reorder}</strong>{" "}
+                                {unit}.
+                            </p>
+
+                            <p className="mt-2 text-slate-300">
+                                Projected shortage:{" "}
+                                {result.projected_shortage?.toFixed(2)} {unit}.
+                            </p>
+
+                            <p className="mt-3 text-xs text-slate-400">
+                                History: {result.history_days} days |
+                                Recorded demand days: {result.observed_issue_days} |
+                                Total recorded demand: {result.total_recorded_demand}
+                            </p>
+
+                            <p className="mt-3 text-sm text-amber-300">
+                                {result.warning}
+                            </p>
+
+                            <p className="mt-2 text-xs text-slate-500">
+                                Supplier lead times and incoming purchase
+                                orders are not included.
+                            </p>
                         </div>
                     )}
-                </div>
-            </section>
 
-            <section className="panel data-panel">
-                <div className="panel-heading">
-                    <div>
-                        <h2>Daily forecast details</h2>
-                        <p>Predicted sales quantities by date.</p>
+                    {chartData.length > 0 && (
+                        <div className={panel}>
+                            <h2 className="text-lg font-semibold">
+                                Historical vs Predicted Demand
+                            </h2>
+
+                            <p className="mb-5 mt-1 text-sm text-slate-400">
+                                {result.product_name} | {result.warehouse_name}
+                            </p>
+
+                            <div className="h-[350px] w-full">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <LineChart data={chartData}>
+                                        <CartesianGrid
+                                            stroke="#334155"
+                                            strokeDasharray="3 3"
+                                        />
+                                        <XAxis
+                                            dataKey="date"
+                                            stroke="#94a3b8"
+                                            minTickGap={20}
+                                        />
+                                        <YAxis stroke="#94a3b8" />
+                                        <Tooltip
+                                            contentStyle={{
+                                                backgroundColor: "#0f172a",
+                                                borderColor: "#475569",
+                                                color: "#ffffff",
+                                            }}
+                                        />
+                                        <Legend />
+
+                                        <Line
+                                            type="linear"
+                                            dataKey="historical"
+                                            name="Recorded Warehouse Demand"
+                                            stroke="#38bdf8"
+                                            strokeWidth={2}
+                                            dot={false}
+                                        />
+
+                                        <Line
+                                            type="linear"
+                                            dataKey="predicted"
+                                            name="Hybrid LightGBM Forecast"
+                                            stroke="#34d399"
+                                            strokeWidth={3}
+                                            strokeDasharray="5 5"
+                                            dot={{ r: 3 }}
+                                        />
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
+                    )}
+
+                    {success && (
+                        <div className={panel}>
+                            <h2 className="mb-4 text-lg font-semibold">
+                                Daily Demand Predictions
+                            </h2>
+
+                            <div className="max-h-80 overflow-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="sticky top-0 bg-slate-800 text-slate-400">
+                                        <tr>
+                                            <th className="p-3">Date</th>
+                                            <th className="p-3">Predicted Demand</th>
+                                            <th className="p-3">Projected Stock</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {result.forecast.map((row, index) => {
+                                            const cumulative = result.forecast
+                                                .slice(0, index + 1)
+                                                .reduce(
+                                                    (sum, r) =>
+                                                        sum + r.predicted_demand,
+                                                    0
+                                                );
+
+                                            const remaining =
+                                                result.current_stock - cumulative;
+
+                                            return (
+                                                <tr
+                                                    key={row.date}
+                                                    className="border-b border-slate-800"
+                                                >
+                                                    <td className="p-3">
+                                                        {row.date}
+                                                    </td>
+
+                                                    <td className="p-3 text-blue-400">
+                                                        {row.predicted_demand.toFixed(2)}
+                                                    </td>
+
+                                                    <td className={`p-3 ${remaining < 0
+                                                            ? "text-red-400"
+                                                            : "text-emerald-400"
+                                                        }`}>
+                                                        {remaining < 0
+                                                            ? `Shortfall: ${Math.abs(remaining).toFixed(2)}`
+                                                            : remaining.toFixed(2)}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
+                </>
+            )}
+
+            {metricsError && (
+                <p className="text-sm text-amber-300">
+                    {metricsError}
+                </p>
+            )}
+
+            {metrics && (
+                <div className={panel}>
+                    <h2 className="text-xl font-semibold">
+                        Hybrid LightGBM Model Performance
+                    </h2>
+
+                    <p className="mt-2 text-sm text-slate-400">
+                        Evaluation source: {metrics.evaluation_source}
+                    </p>
+
+                    <div className="my-5 grid gap-3 sm:grid-cols-3">
+                        {[
+                            ["Historical Records", metrics.historical_records],
+                            ["Training Records", metrics.training_records],
+                            ["Testing Records", metrics.testing_records],
+                        ].map(([label, value]) => (
+                            <div
+                                key={label}
+                                className="rounded-lg bg-slate-800 p-4"
+                            >
+                                <p className="text-sm text-slate-400">
+                                    {label}
+                                </p>
+
+                                <p className="mt-2 text-xl font-bold">
+                                    {value.toLocaleString()}
+                                </p>
+                            </div>
+                        ))}
                     </div>
-                </div>
 
-                {loading ? (
-                    <div className="loading-row">Loading forecast details…</div>
-                ) : forecast?.forecast.length ? (
-                    <div className="table-wrap">
-                        <table>
-                            <thead>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-slate-800 text-slate-400">
                                 <tr>
-                                    <th>DATE</th>
-                                    <th>STORE</th>
-                                    <th>ITEM</th>
-                                    <th>PREDICTED DEMAND</th>
+                                    <th className="p-3">Metric</th>
+                                    <th className="p-3">LightGBM</th>
+                                    <th className="p-3">Seasonal Naive</th>
                                 </tr>
                             </thead>
+
                             <tbody>
-                                {forecast.forecast.map((point) => (
-                                    <tr key={point.date}>
-                                        <td>
-                                            {new Date(point.date + "T00:00:00").toLocaleDateString(
-                                                "en-IN"
-                                            )}
-                                        </td>
-                                        <td>{forecast.store_id}</td>
-                                        <td>{forecast.item_id}</td>
-                                        <td>
-                                            <strong>{number(point.predicted_sales)}</strong>
-                                        </td>
-                                    </tr>
-                                ))}
+                                <tr className="border-b border-slate-800">
+                                    <td className="p-3">MAE</td>
+                                    <td className="p-3">{metrics.mae.toFixed(2)}</td>
+                                    <td className="p-3">N/A</td>
+                                </tr>
+
+                                <tr className="border-b border-slate-800">
+                                    <td className="p-3">RMSE</td>
+                                    <td className="p-3">{metrics.rmse.toFixed(2)}</td>
+                                    <td className="p-3">N/A</td>
+                                </tr>
+
+                                <tr className="border-b border-slate-800">
+                                    <td className="p-3">WAPE</td>
+                                    <td className="p-3 text-emerald-400">
+                                        {metrics.wape.toFixed(2)}%
+                                    </td>
+                                    <td className="p-3">
+                                        {metrics.baseline_wape.toFixed(2)}%
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
-                ) : null}
-            </section>
 
-            <section className="panel data-panel">
-                <div className="panel-heading">
-                    <div>
-                        <h2>Model performance</h2>
-                        <p>
-                            Chronological validation results on historical Kaggle data.
-                        </p>
-                    </div>
+                    <p className="mt-5 text-sm text-emerald-400">
+                        Relative WAPE reduction:{" "}
+                        {metrics.baseline_wape > 0
+                            ? (
+                                (1 - metrics.wape / metrics.baseline_wape) * 100
+                            ).toFixed(2) + "%"
+                            : "N/A"}
+                    </p>
+
+                    <p className="mt-3 text-xs text-slate-400">
+                        Evaluation: {metrics.evaluation_type}.
+                        These metrics measure external historical
+                        forecasting performance, not actual warehouse
+                        or multi-day forecasting accuracy.
+                    </p>
                 </div>
-
-                {metrics ? (
-                    <>
-                        <div className="forecast-model-name">
-                            <span>Currently trained model</span>
-                            <strong>{metrics.model}</strong>
-                        </div>
-                        <div className="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>METRIC</th>
-                                        <th>SEASONAL BASELINE</th>
-                                        <th>LIGHTGBM</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>MAE</td>
-                                        <td>{number(metrics.validation.baseline.mae)}</td>
-                                        <td>
-                                            <strong>
-                                                {number(metrics.validation.lightgbm.mae)}
-                                            </strong>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>RMSE</td>
-                                        <td>{number(metrics.validation.baseline.rmse)}</td>
-                                        <td>
-                                            <strong>
-                                                {number(metrics.validation.lightgbm.rmse)}
-                                            </strong>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>WAPE (%)</td>
-                                        <td>
-                                            {number(metrics.validation.baseline.wape_percent)}%
-                                        </td>
-                                        <td>
-                                            <strong>
-                                                {number(metrics.validation.lightgbm.wape_percent)}%
-                                            </strong>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <p className="page-subtitle" style={{ marginTop: 12 }}>
-                            Validation method: {metrics.validation_method}
-                        </p>
-                    </>
-                ) : (
-                    <div className="loading-row">
-                        {loading
-                            ? "Loading model metrics…"
-                            : "Model metrics unavailable."}
-                    </div>
-                )}
-            </section>
-
-            <div className="bottom-note">
-                <span>IntelliStock AI Demand Forecasting</span>
-                <span>Source: Kaggle Store Item Demand Forecasting Challenge</span>
-            </div>
-        </div>
-    );
-}
-
-function Metric({
-    title,
-    value,
-    note,
-    icon,
-    tone,
-}: {
-    title: string;
-    value: string;
-    note: string;
-    icon: React.ReactNode;
-    tone: string;
-}) {
-    return (
-        <div className="metric-card">
-            <div className="metric-top">
-                <span>{title}</span>
-                <span className={`metric-icon ${tone}`}>{icon}</span>
-            </div>
-            <div className="metric-value">{value}</div>
-            <div className="metric-note">{note}</div>
+            )}
         </div>
     );
 }
